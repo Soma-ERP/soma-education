@@ -1,0 +1,175 @@
+# Contrat API — soma-backend
+
+Ce document est **la liste des endpoints et tâches que l'équipe backend doit
+implémenter** pour alimenter ce frontend. Le registre machine se trouve dans
+`src/lib/api/endpoints.ts` ; les modèles TypeScript dans `src/types/index.ts`.
+
+## Conventions générales
+
+- **Base URL** : `NEXT_PUBLIC_API_URL` (ex. `http://localhost:4000/api/v1`)
+- **Auth** : `Authorization: Bearer <token>` (JWT). Tokens de session persistants
+  (l'app desktop tourne en continu au bureau du censeur) avec `refresh`.
+- **Rôles** : `PROVISEUR`, `CENSEUR`, `PREFET`, `ENSEIGNANT`, `INTENDANT`,
+  `INFIRMIERE`, `CAISSIER`. Chaque endpoint liste les rôles autorisés.
+- **Pagination** : `?page=1&pageSize=25` → `{ data: T[], meta: { total, page, pageSize } }`
+- **Erreurs** : `{ message: string, code?: string, fieldErrors?: Record<string, string> }`
+- **Dates** : ISO 8601 (`2026-10-16`, `2026-10-16T08:30:00+01:00`)
+- **Montants** : entiers en FCFA (jamais de flottants)
+- **i18n** : accepter `Accept-Language: fr|en` ; les libellés serveur (motifs,
+  statuts affichés) doivent être traduisibles ou renvoyés comme codes stables.
+- **Fichiers** : les documents imprimables (reçus, certificats, cartes) sont
+  renvoyés en `application/pdf` — le frontend imprime aussi côté client.
+
+---
+
+## 1. Authentification & session
+
+| Méthode | Endpoint | Rôle | Description |
+|---------|----------|------|-------------|
+| POST | `/auth/login` | tous | `{ identifier, password }` → `{ token, refreshToken, user }` |
+| POST | `/auth/logout` | tous | Invalide la session courante |
+| POST | `/auth/refresh` | tous | `{ refreshToken }` → `{ token }` |
+| GET | `/auth/me` | tous | Profil + rôle de l'utilisateur connecté |
+
+> **TODO backend** : gestion des rôles, verrouillage après N échecs, journal de
+> connexion (« Session Sécurisée MINESEC » affiché dans le profil).
+
+## 2. Années académiques
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/academic-years` | Liste des années (ex. `2024-2025`) |
+| GET | `/academic-years/current` | Année courante (sélecteur du header) |
+
+## 3. Tableau de bord
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/dashboard/stats?academicYear=` | Agrégats : effectif élèves/enseignants, taux de recouvrement, absences du jour, évaluations en retard, alertes disciplinaires |
+
+## 4. Corps enseignant (`Teacher`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/teachers?q=&departmentId=&status=` | Liste paginée (recherche header) |
+| POST | `/teachers` | Création (modale « Ajouter un enseignant ») |
+| GET | `/teachers/{id}` | Fiche complète (drawer profil) |
+| PUT | `/teachers/{id}` | Mise à jour identité/contact |
+| GET/PUT | `/teachers/{id}/assignments` | Classes affectées, heures (`assignedHours`, `quotaHours`) |
+| GET | `/teachers/{id}/pedagogical-follow-up` | Suivi APC : notes T1, cahier de texte, relances |
+| GET | `/teachers/{id}/timetable` | Emploi du temps du prof (`TimetableSlot[]`) |
+| GET | `/teachers/{id}/evaluations` | Journal d'évaluations (`EvaluationRecord[]`) |
+| GET | `/teachers/emargement` | Fiches d'émargement mensuelles (PDF) |
+| GET | `/teachers/quota-audit` | Audit quotas horaires / heures supp |
+| GET | `/teachers/export?format=csv\|pdf` | Export du corps enseignant |
+| GET | `/teachers/inspection-dossier` | Dossier d'inspection MINESEC complet (PDF) |
+
+## 5. Élèves (`Student`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/students?q=&className=&tuitionStatus=` | Liste paginée + recherche |
+| POST | `/students` | Inscription au répertoire officiel |
+| GET | `/students/{id}` | Fiche élève (scolarité, conduite, santé) |
+| PUT | `/students/{id}` | Mise à jour |
+| GET | `/students/{id}/card` | Carte d'élève (PDF/impression) |
+| GET | `/students/{id}/certificate` | Certificat de scolarité (PDF) |
+| POST | `/students/{id}/entry-ticket` | Billet d'entrée en classe après absence |
+
+## 6. Appel & absences (`AbsenceRecord`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/attendance/roll-calls` | Validation d'un appel complet (voir payload) |
+| GET | `/attendance/absences?className=&date=` | Journal des absences/retards |
+| PATCH | `/attendance/absences/{id}/justify` | `{ isJustified: boolean }` |
+
+Payload `POST /attendance/roll-calls` :
+
+```json
+{
+  "teacherId": "t-123",
+  "className": "Terminale C",
+  "subject": "Mathématiques",
+  "date": "2026-10-16",
+  "timeSlot": "07:30-09:30",
+  "durationHours": 2,
+  "courseTopic": "Suites arithmétiques",
+  "notifyParents": true,
+  "records": [
+    { "studentId": "s-1", "status": "present" },
+    { "studentId": "s-2", "status": "absent", "motif": "" },
+    { "studentId": "s-3", "status": "retard", "lateMinutes": 15 },
+    { "studentId": "s-4", "status": "infirmerie" }
+  ]
+}
+```
+
+> **TODO backend** : si `notifyParents`, déclencher les SMS parents ; mettre à
+> jour `unjustifiedAbsencesHours` et `conductScore` de l'élève côté serveur.
+
+## 7. Discipline (`DisciplineSanction`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/discipline/sanctions?className=&status=` | Liste des sanctions |
+| POST | `/discipline/sanctions` | `{ studentId, sanctionType, motif, pointsDeducted, date }` |
+| PATCH | `/discipline/sanctions/{id}` | Changer le statut (`Appliqué`/`En attente`/`Levé`) |
+
+## 8. Finances — scolarité & APEE (`PaymentReceipt`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/finance/payments?className=&installment=` | Journal des versements |
+| POST | `/finance/payments` | `{ studentId, amount, paymentMethod, installment, cashierName }` → reçu |
+| GET | `/finance/payments/{id}/receipt` | Reçu de versement (PDF) |
+| GET | `/finance/arrears` | Élèves insolvables / en retard de paiement |
+| POST | `/finance/sms-reminders` | `{ studentIds[] }` → relance SMS mise en demeure aux parents |
+
+Méthodes de paiement : `Orange Money`, `MTN MoMo`, `Espèces / Caisse`,
+`Virement / Banque`. Tranches : `Tranche 1`, `Tranche 2`, `Solde Complet`.
+
+## 9. Messagerie SMS
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/messaging/sms` | `{ to, template, params }` |
+| POST | `/messaging/sms/batch` | `{ recipients[], template, params }` — relances ministérielles enseignants, notifications parents |
+
+> **TODO backend** : intégration passerelle SMS locale (Orange/Mtn CM),
+> files d'attente + statuts de livraison, templates FR/EN.
+
+## 10. Infirmerie & santé (`MedicalRecord`, `NurseConsultation`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET/POST | `/health/medical-records` | Dossiers médicaux élèves |
+| GET/PUT | `/health/medical-records/{id}` | Détail / mise à jour |
+| GET/POST | `/health/consultations` | Journal des consultations infirmière |
+
+## 11. Notifications internes (`NotificationItem`)
+
+| Méthode | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/notifications?unread=` | Alertes pédagogiques (cloche du header) |
+| PATCH | `/notifications/{id}/read` | Marquer lue |
+| POST | `/notifications/read-all` | Tout marquer lu |
+
+> Les actions des alertes (ex. « relancer les enseignants en retard ») renvoient
+> vers les écrans concernés — prévoir un champ `action` typé côté API.
+
+---
+
+## Checklist backend (ordre suggéré)
+
+- [ ] Projet API + auth JWT + rôles (bloquant pour tout le reste)
+- [ ] `/academic-years`, `/dashboard/stats`
+- [ ] CRUD `/teachers` + affectations + suivi pédagogique
+- [ ] CRUD `/students` + documents PDF (carte, certificat, billet d'entrée)
+- [ ] `/attendance/roll-calls` + justification des absences
+- [ ] `/discipline/sanctions`
+- [ ] `/finance/payments` + reçus + impayés + relances SMS
+- [ ] Passerelle SMS (`/messaging/*`)
+- [ ] `/health/*` (infirmerie)
+- [ ] `/notifications/*`
+- [ ] Exports CSV/PDF, émargement, dossier d'inspection MINESEC

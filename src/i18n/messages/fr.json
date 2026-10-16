@@ -1,0 +1,59 @@
+{
+  "common": {
+    "appName": "SOMA Éducation",
+    "roleBadge": "Espace Censeur / Préfet"
+  },
+  "splash": {
+    "tagline": "Espace Censeur & Gestion Pédagogique",
+    "loading": "Chargement du terminal pédagogique"
+  },
+  "nav": {
+    "sectionDirection": "Direction & Pilotage",
+    "sectionPedagogy": "Pédagogie & Personnel",
+    "sectionSchoolLife": "Vie Scolaire & Discipline",
+    "sectionFinance": "Intendance & Finances",
+    "sectionHealth": "Santé & Médico-Social",
+    "sectionAcademic": "Structure Académique",
+    "sectionMonitoring": "Suivi & Contrôle",
+    "sectionGrading": "Notation & Délibérations",
+    "sectionTools": "Outils & Configuration",
+    "dashboard": "Tableau de bord Général",
+    "teachers": "Corps Enseignant",
+    "assignments": "Affectations & Charges",
+    "rollCall": "Faire l'Appel de Cours",
+    "discipline": "Surveillance & Discipline",
+    "students": "Gestion des Élèves",
+    "tuitionFees": "Frais Scolarité & APEE",
+    "intendance": "Intendance & Heures Supp",
+    "infirmary": "Infirmerie & Santé",
+    "classesSubjects": "Classes & Matières",
+    "timetables": "Emplois du Temps",
+    "evalValidation": "Validation Évaluations",
+    "courseLogbook": "Visas Cahiers de Texte",
+    "gradeSupervision": "Supervision des Notes",
+    "averagesCouncils": "Moyennes & Conseils",
+    "reports": "Rapports & Palmarès",
+    "settings": "Paramètres Pédagogiques",
+    "badgePrincipal": "Proviseur",
+    "badgeTeachers": "PROFS",
+    "badgePayroll": "Paie",
+    "badgeNurse": "Infirmière",
+    "terminal": "Terminal Pédagogique",
+    "secureSession": "Session Sécurisée MINESEC",
+    "rollCallHint": "L'enseignant fait l'appel en classe (classes affectées uniquement)"
+  },
+  "header": {
+    "searchPlaceholder": "Rechercher enseignant, classe, matière...",
+    "syncOnline": "Sync en ligne",
+    "rollCall": "Faire l'Appel",
+    "rollCallHint": "L'enseignant fait l'appel en classe (uniquement ses classes affectées)",
+    "notifications": "Notifications Pédagogiques",
+    "alertsTitle": "Alertes Pédagogiques",
+    "urgent": "urgentes",
+    "upToDate": "À jour",
+    "markAllRead": "Tout marquer lu",
+    "noAlerts": "Aucune alerte enregistrée",
+    "closeTerminal": "Fermer le Terminal",
+    "language": "Langue"
+  }
+}

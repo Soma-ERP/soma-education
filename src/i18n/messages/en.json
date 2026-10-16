@@ -1,0 +1,59 @@
+{
+  "common": {
+    "appName": "SOMA Education",
+    "roleBadge": "Vice-Principal / Discipline Master"
+  },
+  "splash": {
+    "tagline": "Vice-Principal & Pedagogical Management",
+    "loading": "Loading the pedagogical terminal"
+  },
+  "nav": {
+    "sectionDirection": "Leadership & Steering",
+    "sectionPedagogy": "Pedagogy & Staff",
+    "sectionSchoolLife": "School Life & Discipline",
+    "sectionFinance": "Bursary & Finances",
+    "sectionHealth": "Health & Medico-Social",
+    "sectionAcademic": "Academic Structure",
+    "sectionMonitoring": "Monitoring & Control",
+    "sectionGrading": "Grading & Deliberations",
+    "sectionTools": "Tools & Configuration",
+    "dashboard": "General Dashboard",
+    "teachers": "Teaching Staff",
+    "assignments": "Assignments & Workload",
+    "rollCall": "Class Roll Call",
+    "discipline": "Supervision & Discipline",
+    "students": "Student Management",
+    "tuitionFees": "Tuition & PTA Fees",
+    "intendance": "Bursary & Overtime",
+    "infirmary": "Infirmary & Health",
+    "classesSubjects": "Classes & Subjects",
+    "timetables": "Timetables",
+    "evalValidation": "Assessment Validation",
+    "courseLogbook": "Course Logbook Visas",
+    "gradeSupervision": "Grade Supervision",
+    "averagesCouncils": "Averages & Class Councils",
+    "reports": "Reports & Rankings",
+    "settings": "Pedagogical Settings",
+    "badgePrincipal": "Principal",
+    "badgeTeachers": "TEACHERS",
+    "badgePayroll": "Payroll",
+    "badgeNurse": "Nurse",
+    "terminal": "Pedagogical Terminal",
+    "secureSession": "Secure MINESEC Session",
+    "rollCallHint": "The teacher takes attendance in class (assigned classes only)"
+  },
+  "header": {
+    "searchPlaceholder": "Search teacher, class, subject...",
+    "syncOnline": "Online sync",
+    "rollCall": "Roll Call",
+    "rollCallHint": "The teacher takes attendance in class (assigned classes only)",
+    "notifications": "Pedagogical Notifications",
+    "alertsTitle": "Pedagogical Alerts",
+    "urgent": "urgent",
+    "upToDate": "Up to date",
+    "markAllRead": "Mark all as read",
+    "noAlerts": "No alerts recorded",
+    "closeTerminal": "Close Terminal",
+    "language": "Language"
+  }
+}
