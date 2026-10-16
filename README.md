@@ -11,9 +11,9 @@ Interface **Espace Censeur / Préfet** de l'ERP scolaire SOMA. Même base de cod
 
 | Repo | Rôle |
 |------|------|
-| [`soma-education`](https://github.com/Soma-ERP) (ce repo) | Frontend web & desktop — Censeur, enseignants, intendance |
-| `soma-parents-mobile` | Application mobile des parents (suivi élève, paiements, notifications) |
-| `soma-backend` | API REST + base de données (voir [`docs/API-ENDPOINTS.md`](docs/API-ENDPOINTS.md)) |
+| [`soma-education`](https://github.com/Soma-ERP/soma-education) (ce repo) | Frontend web & desktop — Censeur, enseignants, intendance |
+| [`soma-parents-mobile`](https://github.com/Soma-ERP/soma-parents-mobile) | Application mobile des parents (suivi élève, paiements, notifications) |
+| [`soma-backend`](https://github.com/Soma-ERP/soma-backend) | API REST + base de données (voir [`docs/API-ENDPOINTS.md`](docs/API-ENDPOINTS.md)) |
 
 ## Stack technique
 
