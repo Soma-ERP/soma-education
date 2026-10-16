@@ -22,17 +22,43 @@ implémenter** pour alimenter ce frontend. Le registre machine se trouve dans
 
 ---
 
+## 0. SaaS — tenants, utilisateurs, offline-sync
+
+> Cycle de vie complet : [`SAAS-LIFECYCLE.md`](SAAS-LIFECYCLE.md).
+
+| Méthode | Endpoint | Rôle | Description |
+|---------|----------|------|-------------|
+| POST | `/tenants` | `SUPER_ADMIN_SOMA` | Créer établissement `{ name, type: 'primaire'\|'secondaire'\|'technique'\|'superieur', plan, quotaStudents, adminEmail }` → envoie l'invite |
+| GET | `/tenants` | `SUPER_ADMIN_SOMA` | Liste des établissements |
+| GET/PATCH | `/tenants/{id}` | `SUPER_ADMIN_SOMA`, `ADMIN_ETABLISSEMENT` (son tenant) | Profil/abonnement |
+| PATCH | `/tenants/{id}/profile` | `ADMIN_ETABLISSEMENT` | `{ displayName, logoUrl, locale, academicYear }` — personnalisation |
+| POST | `/tenants/{id}/users` | `ADMIN_ETABLISSEMENT` | `{ name, email, role }` → compte `invited` + email d'accès |
+| GET | `/tenants/{id}/users` | `ADMIN_ETABLISSEMENT` | Utilisateurs de l'établissement |
+| POST | `/invites/{id}/resend` | `SUPER_ADMIN_SOMA`, `ADMIN_ETABLISSEMENT` | Renvoyer l'email d'invitation |
+| POST | `/auth/accept-invite` | public | `{ inviteToken, newPassword }` — activation du compte |
+| POST | `/auth/change-password` | tous | `{ currentPassword, newPassword }` — requis si `mustChangePassword` |
+| GET | `/installers/latest` | authentifié | `{ version, url (signée, TTL), sha256 }` |
+| POST | `/devices` | desktop | `{ deviceName, platform }` → `{ deviceId }` (1 deviceId/poste) |
+| POST | `/sync/push` | desktop | `{ deviceId, changes: [{ idempotencyKey, entity, action, payload, seq }] }` → `{ accepted[], conflicts[] }` |
+| GET | `/sync/pull?since={watermark}` | desktop | `{ changes[], watermark }` — delta incrémental |
+| GET | `/license/status` | desktop | `{ subscription: 'trial'\|'active'\|'past_due'\|'suspended', offlineDaysRemaining, features }` |
+
+**Règles sync** : toutes les écritures hors-ligne passent par l'outbox locale
+avec `idempotencyKey` — le serveur doit être idempotent (clé unique par
+`deviceId + seq`). Réponses paginées pour `pull`.
+
 ## 1. Authentification & session
 
 | Méthode | Endpoint | Rôle | Description |
 |---------|----------|------|-------------|
-| POST | `/auth/login` | tous | `{ identifier, password }` → `{ token, refreshToken, user }` |
+| POST | `/auth/login` | tous | `{ identifier, password }` → `{ token, refreshToken, user, mustChangePassword? }` |
 | POST | `/auth/logout` | tous | Invalide la session courante |
 | POST | `/auth/refresh` | tous | `{ refreshToken }` → `{ token }` |
-| GET | `/auth/me` | tous | Profil + rôle de l'utilisateur connecté |
+| GET | `/auth/me` | tous | Profil + rôle + tenant de l'utilisateur connecté |
 
 > **TODO backend** : gestion des rôles, verrouillage après N échecs, journal de
-> connexion (« Session Sécurisée MINESEC » affiché dans le profil).
+> connexion (« Session Sécurisée MINESEC » affiché dans le profil), reset de
+> mot de passe par email.
 
 ## 2. Années académiques
 
@@ -163,6 +189,9 @@ Méthodes de paiement : `Orange Money`, `MTN MoMo`, `Espèces / Caisse`,
 ## Checklist backend (ordre suggéré)
 
 - [ ] Projet API + auth JWT + rôles (bloquant pour tout le reste)
+- [ ] SaaS : `/tenants` + invites email (service mailer) + `change-password`
+- [ ] `/installers/latest`, `/devices`, `/license/status`
+- [ ] `/sync/push` + `/sync/pull` (idempotent, watermarks par device)
 - [ ] `/academic-years`, `/dashboard/stats`
 - [ ] CRUD `/teachers` + affectations + suivi pédagogique
 - [ ] CRUD `/students` + documents PDF (carte, certificat, billet d'entrée)

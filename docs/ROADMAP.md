@@ -31,10 +31,17 @@ parents via l'app mobile.
 
 ## Phase 2 — SaaS multi-établissements
 
+> Cycle de vie complet : [`SAAS-LIFECYCLE.md`](SAAS-LIFECYCLE.md).
+
 - [ ] **Tenancy** : `establishmentId` sur toutes les requêtes + sélecteur
       d'établissement dans le header (data isolation côté backend)
-- [ ] **Onboarding SaaS** : création de compte établissement, assistant de
-      configuration (classes, matières, années académiques, utilisateurs)
+- [ ] **Provisioning** : console super-admin SOMA → création tenant +
+      invite email (lien téléchargement + identifiants temporaires)
+- [ ] **Onboarding établissement** : wizard post-1ère-connexion — logo,
+      langue, année académique, classes/matières, création des utilisateurs
+- [ ] **RBAC** : rôles par écran + sidebar filtrée par rôle
+- [ ] **Offline-first** : SQLite locale, outbox idempotente, sync push/pull,
+      badge de connexion, fenêtre hors-ligne par plan
 - [ ] **Abonnements** : plans (quota élèves/enseignants, modules activés),
       écran facturation, paiement MoMo/OM/carte
 - [ ] **Console super-admin SOMA** : gestion des tenants, métriques d'usage

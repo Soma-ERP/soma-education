@@ -119,6 +119,7 @@ src/
 | [`docs/MODULES.md`](docs/MODULES.md) | Carte des 16 écrans et modales, état d'avancement |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | Palette, typographie, icônes, règles UI |
 | [`docs/API-ENDPOINTS.md`](docs/API-ENDPOINTS.md) | **Contrat API + liste des tâches backend** à implémenter |
+| [`docs/SAAS-LIFECYCLE.md`](docs/SAAS-LIFECYCLE.md) | Cycle de vie SaaS : provisioning, invites, onboarding, offline-sync |
 | [`docs/I18N.md`](docs/I18N.md) | Internationalisation : ajouter une langue, traduire une vue |
 | [`docs/DESKTOP.md`](docs/DESKTOP.md) | Empaquetage `.exe` (Tauri/Electron) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases produit : auth, backend, multi-tenant SaaS |
