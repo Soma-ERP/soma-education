@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { NavScreenId } from '@/types';
+import { canRollCall, canSeeScreen } from '@/lib/rbac';
+import { useSessionStore } from '@/stores/useSessionStore';
 
 export interface SidebarBadges {
   absences: string;
@@ -39,6 +41,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const role = useSessionStore((s) => s.user.role);
+  const canSee = (screen: NavScreenId) => canSeeScreen(role, screen);
+  const hasAny = (screens: NavScreenId[]) => screens.some(canSee);
+  const canRoll = canRollCall(role);
   const handleNav = (screen: NavScreenId) => {
     onNavigate(screen);
     if (onCloseMobile) onCloseMobile();
@@ -88,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <div className="mt-2">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#dae1ff] text-[#011848] text-[11px] font-extrabold tracking-wide uppercase">
-                Espace Censeur / Préfet
+                Espace {role}
               </span>
             </div>
           </div>
@@ -103,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <button
               onClick={() => handleNav('tableau-de-bord')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('tableau-de-bord') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'tableau-de-bord'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -125,14 +131,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 2: Pédagogie & Personnel */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['corps-enseignant', 'affectations-et-charges']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Pédagogie & Personnel
               </span>
             </div>
             <button
               onClick={() => handleNav('corps-enseignant')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('corps-enseignant') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'corps-enseignant'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -143,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('affectations-et-charges')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('affectations-et-charges') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'affectations-et-charges'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -154,12 +160,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 3: Vie Scolaire & Discipline */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['surveillance-discipline', 'gestion-eleves']) || canRoll ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Vie Scolaire & Discipline
               </span>
             </div>
-            {onOpenAppel && (
+            {onOpenAppel && canRoll && (
               <button
                 onClick={() => {
                   onOpenAppel();
@@ -181,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             <button
               onClick={() => handleNav('surveillance-discipline')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('surveillance-discipline') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'surveillance-discipline'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -203,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('gestion-eleves')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('gestion-eleves') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'gestion-eleves'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -225,14 +231,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 4: Intendance & Finances */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['frais-scolarite-apee', 'intendance-finances']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Intendance & Finances
               </span>
             </div>
             <button
               onClick={() => handleNav('frais-scolarite-apee')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('frais-scolarite-apee') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'frais-scolarite-apee'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -254,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('intendance-finances')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('intendance-finances') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'intendance-finances'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -276,14 +282,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 5: Santé & Médico-Social */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['infirmerie-sante']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Santé & Médico-Social
               </span>
             </div>
             <button
               onClick={() => handleNav('infirmerie-sante')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('infirmerie-sante') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'infirmerie-sante'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -305,14 +311,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 3 */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['classes-et-matieres', 'emplois-du-temps']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Structure Académique
               </span>
             </div>
             <button
               onClick={() => handleNav('classes-et-matieres')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('classes-et-matieres') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'classes-et-matieres'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -323,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('emplois-du-temps')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('emplois-du-temps') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'emplois-du-temps'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -334,14 +340,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 4 */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['validation-evaluations', 'visas-cahiers-de-texte']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Suivi & Contrôle
               </span>
             </div>
             <button
               onClick={() => handleNav('validation-evaluations')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('validation-evaluations') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'validation-evaluations'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -357,7 +363,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('visas-cahiers-de-texte')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('visas-cahiers-de-texte') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'visas-cahiers-de-texte'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -373,14 +379,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 5 */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['supervision-des-notes', 'moyennes-et-conseils']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Notation & Délibérations
               </span>
             </div>
             <button
               onClick={() => handleNav('supervision-des-notes')}
-              className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('supervision-des-notes') ? '' : 'hidden'} w-full text-left flex items-center justify-between px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'supervision-des-notes'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -396,7 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('moyennes-et-conseils')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('moyennes-et-conseils') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'moyennes-et-conseils'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -407,14 +413,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {/* Section 6 */}
-            <div className="pt-3 pb-1">
+            <div className={`${hasAny(['rapports-et-palmares', 'parametres-pedagogiques']) ? '' : 'hidden'} pt-3 pb-1`}>
               <span className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8d7168]">
                 Outils & Configuration
               </span>
             </div>
             <button
               onClick={() => handleNav('rapports-et-palmares')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('rapports-et-palmares') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'rapports-et-palmares'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'
@@ -425,7 +431,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               onClick={() => handleNav('parametres-pedagogiques')}
-              className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
+              className={`${canSee('parametres-pedagogiques') ? '' : 'hidden'} w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all ${
                 currentScreen === 'parametres-pedagogiques'
                   ? 'bg-[#ff6b35] text-white font-bold shadow-sm'
                   : 'text-[#594139] hover:bg-[#eae7e7]/60 hover:text-[#1b1c1c]'

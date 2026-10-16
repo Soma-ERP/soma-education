@@ -125,6 +125,8 @@ export interface PaymentReceipt {
   paymentMethod: 'Orange Money' | 'MTN MoMo' | 'Espèces / Caisse' | 'Virement / Banque';
   installment: 'Tranche 1' | 'Tranche 2' | 'Solde Complet';
   cashierName: string;
+  /** Émis hors-ligne : doit être synchronisé (< 72 h) puis vérifié par l'admin */
+  pendingVerification?: boolean;
 }
 
 export interface MedicalRecord {
@@ -176,6 +178,26 @@ export interface RollCallBatch {
   courseTopic: string;
   notifyParents: boolean;
   records: RollCallRecord[];
+}
+
+export type UserRole =
+  | 'SUPER_ADMIN_SOMA'
+  | 'ADMIN_ETABLISSEMENT'
+  | 'PROVISEUR'
+  | 'CENSEUR'
+  | 'PREFET'
+  | 'SECRETAIRE'
+  | 'INTENDANT'
+  | 'CAISSIER'
+  | 'INFIRMIERE'
+  | 'ENSEIGNANT'
+  | 'PARENT';
+
+export interface SessionUser {
+  name: string;
+  matricule: string;
+  role: UserRole;
+  establishment?: string;
 }
 
 export interface NotificationItem {

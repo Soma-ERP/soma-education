@@ -184,3 +184,18 @@ Détails payloads : [`API-ENDPOINTS.md`](API-ENDPOINTS.md) § SaaS & sync.
 | Données d'élèves (mineurs) | Conformité protection des données | Journal d'audit complet, chiffrement au repos et en transit, droit d'export/suppression à la résiliation, mentions légales dans l'app |
 | Abus de période d'essai | Multi-comptes pour éviter de payer | Empreinte poste + validation email/téléphone + revue commerciale à la conversion |
 | Sauvegardes | Perte de données poste/serveur | Backup serveur quotidien chiffré ; export local manuel disponible pour l'admin |
+
+---
+
+## Statut d'implémentation (frontend)
+
+Déjà implémenté côté `soma-education` (socle, sans backend) :
+
+| Brique | Implémentation |
+|---|---|
+| Matrice RBAC | `src/lib/rbac.ts` — écrans autorisés par rôle (`SCREENS_FOR_ROLE`) + `canRollCall` ; sidebar et boutons d'appel filtrés, rebascule automatique si l'écran courant n'est pas autorisé |
+| Session & verrouillage | `src/stores/useSessionStore.ts` (persisté) + `SessionLockScreen` (PIN, `useIdleTimeout` — 10 min par défaut) ; le PIN sera remplacé par le mot de passe à l'arrivée de l'auth |
+| Connectivité & outbox | `useOnlineStatus` + `useOutboxStore` (file d'écritures hors-ligne avec `idempotencyKey`) ; badge `SyncStatusBadge` en ligne/hors-ligne avec compteur en attente ; reçus hors-ligne marqués `pendingVerification` |
+| Démo RBAC | Sélecteur « Voir comme » dans le menu profil pour visualiser la navigation filtrée par rôle |
+
+Reste côté backend : tout le contrat dans `docs/API-ENDPOINTS.md` (auth, invites, licence, devices, sync push/pull, plages de numéros, export).

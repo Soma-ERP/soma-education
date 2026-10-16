@@ -54,6 +54,18 @@
     "markAllRead": "Mark all as read",
     "noAlerts": "No alerts recorded",
     "closeTerminal": "Close Terminal",
-    "language": "Language"
+    "lockSession": "Lock session",
+    "language": "Language",
+    "offline": "Offline",
+    "offlinePending": "Offline · {count} pending changes",
+    "onlinePending": "{count} changes to sync",
+    "syncReminder": "Connect to sync your local data",
+    "viewAsRole": "View as"
+  },
+  "lock": {
+    "sessionLocked": "Session locked",
+    "enterPin": "Enter your PIN to unlock",
+    "wrongPin": "Incorrect PIN",
+    "erase": "Erase"
   }
 }

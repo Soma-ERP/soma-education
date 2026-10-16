@@ -1,7 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { NotificationItem } from '@/types';
+import { NotificationItem, UserRole } from '@/types';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { SyncStatusBadge } from './SyncStatusBadge';
+import { useSessionStore } from '@/stores/useSessionStore';
+import { canRollCall } from '@/lib/rbac';
+
+const DEMO_ROLES: UserRole[] = [
+  'CENSEUR',
+  'ADMIN_ETABLISSEMENT',
+  'PREFET',
+  'SECRETAIRE',
+  'INTENDANT',
+  'INFIRMIERE',
+  'ENSEIGNANT',
+];
 
 interface HeaderProps {
   notifications: NotificationItem[];
@@ -28,6 +41,9 @@ export const Header: React.FC<HeaderProps> = ({
   onMarkAllNotificationsRead,
 }) => {
   const t = useTranslations('header');
+  const user = useSessionStore((s) => s.user);
+  const setRole = useSessionStore((s) => s.setRole);
+  const lock = useSessionStore((s) => s.lock);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [shiftX, setShiftX] = useState(0);
@@ -113,10 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Sync badge */}
-        <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#96f5ca] text-[#002115] text-[11px] font-bold">
-          <span className="w-2 h-2 rounded-full bg-[#006c4c] animate-pulse"></span>
-          <span>{t('syncOnline')}</span>
-        </div>
+        <SyncStatusBadge />
 
         {/* Search input */}
         <div className="relative flex-1 max-w-xs sm:max-w-md hidden md:block">
@@ -144,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Right side: Notifications & User profile */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Quick Faire l'Appel button */}
-        {onOpenAppel && (
+        {onOpenAppel && canRollCall(user.role) && (
           <button
             onClick={onOpenAppel}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#006c4c] text-white text-[12px] font-bold shadow-sm hover:brightness-110 active:scale-95 transition-all"
@@ -266,10 +279,10 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <div className="flex flex-col text-right hidden lg:flex">
               <span className="text-[13px] font-bold text-[#1b1c1c] leading-snug">
-                M. Alain NGUEMO
+                {user.name}
               </span>
-              <span className="text-[11px] text-[#8d7168] leading-none">
-                Censeur Pédagogique (2nd Cycle)
+              <span className="text-[11px] text-[#8d7168] leading-none capitalize">
+                {user.role.toLowerCase()}
               </span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#ab3500] flex items-center justify-center text-white shadow-sm ring-2 ring-[#ffdbd0]">
@@ -285,9 +298,31 @@ export const Header: React.FC<HeaderProps> = ({
                   AN
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-bold text-[13px] text-[#1b1c1c]">Alain NGUEMO</span>
-                  <span className="text-[10.5px] text-[#8d7168]">Matricule: CEN-2010-098</span>
+                  <span className="font-bold text-[13px] text-[#1b1c1c]">{user.name}</span>
+                  <span className="text-[10.5px] text-[#8d7168]">
+                    Matricule: {user.matricule} · {user.role}
+                  </span>
                 </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1 border-b border-[#f0eded]">
+                <label
+                  htmlFor="role-switcher"
+                  className="text-[10px] text-[#8d7168] font-bold uppercase tracking-wide"
+                >
+                  {t('viewAsRole')}
+                </label>
+                <select
+                  id="role-switcher"
+                  value={user.role}
+                  onChange={(e) => setRole(e.target.value as UserRole)}
+                  className="text-[11px] font-semibold bg-[#f6f3f2] border-none rounded-lg px-2 py-1 text-[#594139] focus:outline-none focus:ring-2 focus:ring-[#ff6b35]/40 cursor-pointer"
+                >
+                  {DEMO_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="text-[11px] text-[#594139] flex flex-col gap-1 py-1">
                 <div className="flex justify-between">
@@ -300,11 +335,14 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => setProfileOpen(false)}
+                onClick={() => {
+                  setProfileOpen(false);
+                  lock();
+                }}
                 className="mt-1 w-full py-1.5 rounded-lg bg-[#f6f3f2] hover:bg-[#eae7e7] text-[12px] font-bold text-[#594139] flex items-center justify-center gap-1.5 transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">logout</span>
-                <span>{t('closeTerminal')}</span>
+                <span className="material-symbols-outlined text-[16px]">lock</span>
+                <span>{t('lockSession')}</span>
               </button>
             </div>
           )}

@@ -3,13 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, Component, ErrorInfo, ReactNode } from 'react';
+import React, { useState, useMemo, useEffect, Component, ErrorInfo, ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { toast } from 'sonner';
 import { MESSAGES } from '@/i18n';
 import { useLocaleStore } from '@/stores/useLocaleStore';
+import { useSessionStore } from '@/stores/useSessionStore';
+import { useOutboxStore } from '@/stores/useOutboxStore';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useIdleTimeout } from '@/hooks/useIdleTimeout';
+import { canSeeScreen, canRollCall, SCREENS_FOR_ROLE } from '@/lib/rbac';
 import { Toaster } from '@/components/ui/sonner';
 import { SplashScreen } from '@/components/feedback/SplashScreen';
+import { SessionLockScreen } from '@/components/feedback/SessionLockScreen';
 import {
   NavScreenId,
   Teacher,
@@ -94,8 +100,17 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   }
 }
 
+/** Verrouille la session après inactivité (poste partagé entre agents). */
+const IDLE_LOCK_MS = 10 * 60 * 1000;
+
 export default function App() {
   const locale = useLocaleStore((s) => s.locale);
+  const role = useSessionStore((s) => s.user.role);
+  const locked = useSessionStore((s) => s.locked);
+  const lock = useSessionStore((s) => s.lock);
+  const online = useOnlineStatus();
+  const enqueueOutbox = useOutboxStore((s) => s.enqueue);
+  const flushOutbox = useOutboxStore((s) => s.flush);
   const [currentScreen, setCurrentScreen] = useState<NavScreenId>('tableau-de-bord');
   const [teachers, setTeachers] = useState<Teacher[]>(INITIAL_TEACHERS);
   const [students, setStudents] = useState<Student[]>(INITIAL_STUDENTS);
@@ -122,9 +137,47 @@ export default function App() {
 
   const showToast = (msg: string) => toast.success(msg);
 
+  // Verrouillage automatique après inactivité — désactivé si déjà verrouillé
+  useIdleTimeout(IDLE_LOCK_MS, lock, !locked);
+
+  // RBAC : si l'écran courant n'est pas autorisé pour le rôle, rebasculer
+  // sur le premier écran accessible (le même contrôle existe côté backend).
+  useEffect(() => {
+    if (!canSeeScreen(role, currentScreen)) {
+      const allowed = SCREENS_FOR_ROLE[role];
+      const fallback =
+        allowed === 'all' ? 'tableau-de-bord' : allowed[0] ?? 'tableau-de-bord';
+      setCurrentScreen(fallback);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
+
+  // État de connexion : avertir quand on passe hors-ligne, "synchroniser"
+  // la file d'attente locale au retour réseau (POST /sync/push au backend).
+  useEffect(() => {
+    if (!online) {
+      toast.warning('Connexion perdue — les modifications seront mises en file d\'attente.', {
+        duration: 5000,
+      });
+      return;
+    }
+    const synced = flushOutbox();
+    if (synced > 0) {
+      toast.success(`Connexion rétablie — ${synced} modification(s) synchronisée(s) au serveur.`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online]);
+
+  // Hors-ligne : l'écriture est appliquée localement ET mise en outbox
+  // (idempotencyKey) jusqu'à la prochaine synchronisation.
+  const queueIfOffline = (entity: string, action: string, summary: string) => {
+    if (!online) enqueueOutbox({ entity, action, summary });
+  };
+
   // Add new teacher
   const handleAddTeacher = (newTeacher: Teacher) => {
     setTeachers((prev) => [newTeacher, ...prev]);
+    queueIfOffline('teacher', 'create', `Ajout enseignant ${newTeacher.name}`);
     showToast(`L'enseignant ${newTeacher.name} a été enregistré avec succès dans le corps pédagogique !`);
   };
 
@@ -140,6 +193,7 @@ export default function App() {
   // Add new student
   const handleAddStudent = (newStu: Student) => {
     setStudents((prev) => [newStu, ...prev]);
+    queueIfOffline('student', 'create', `Inscription ${newStu.name} (${newStu.className})`);
     showToast(`L'élève ${newStu.name} (${newStu.className}) a été inscrit au répertoire officiel.`);
   };
 
@@ -159,6 +213,7 @@ export default function App() {
         )
       );
     }
+    queueIfOffline('absence', 'create', `Absence ${newAbs.studentName} (${newAbs.hoursCount}h)`);
     showToast(`Absence de ${newAbs.studentName} (${newAbs.hoursCount}h) enregistrée.`);
   };
 
@@ -176,6 +231,7 @@ export default function App() {
           : s
       )
     );
+    queueIfOffline('sanction', 'create', `Sanction ${newSanc.sanctionType} — ${newSanc.studentName}`);
     showToast(`Sanction « ${newSanc.sanctionType} » appliquée pour ${newSanc.studentName} (-${newSanc.pointsDeducted} pts).`);
   };
 
@@ -210,8 +266,13 @@ export default function App() {
 
   // Add tuition payment
   const handleAddPayment = (newPayment: PaymentReceipt, updatedStudent: Student) => {
-    setPayments((prev) => [newPayment, ...prev]);
+    // Reçu émis hors-ligne → pendingVerification jusqu'à la revue admin (< 72 h)
+    const receipt: PaymentReceipt = online
+      ? newPayment
+      : { ...newPayment, pendingVerification: true };
+    setPayments((prev) => [receipt, ...prev]);
     setStudents((prev) => prev.map((s) => (s.id === updatedStudent.id ? updatedStudent : s)));
+    queueIfOffline('payment', 'create', `Versement ${receipt.amount.toLocaleString('fr-FR')} FCFA — ${updatedStudent.name}`);
     showToast(`Versement de ${newPayment.amount.toLocaleString('fr-FR')} FCFA validé pour ${updatedStudent.name}.`);
   };
 
@@ -271,6 +332,7 @@ export default function App() {
 
     if (newAbsences.length > 0) {
       setAbsences((prev) => [...newAbsences, ...prev]);
+      queueIfOffline('rollcall', 'batch', `Appel ${data.className} — ${data.teacher.name}`);
 
       setStudents((prev) =>
         prev.map((s) => {
@@ -345,7 +407,7 @@ export default function App() {
           onNavigate={(screen) => setCurrentScreen(screen)}
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
-          onOpenAppel={() => handleOpenAppelForTeacher()}
+          onOpenAppel={canRollCall(role) ? () => handleOpenAppelForTeacher() : undefined}
           badges={navBadges}
         />
 
@@ -360,7 +422,7 @@ export default function App() {
             onYearChange={setAcademicYear}
             onOpenMobileMenu={() => setMobileSidebarOpen(true)}
             onActionClick={handleNotificationAction}
-            onOpenAppel={() => handleOpenAppelForTeacher()}
+            onOpenAppel={canRollCall(role) ? () => handleOpenAppelForTeacher() : undefined}
             onMarkAllNotificationsRead={() => {
               setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
               showToast('Toutes les alertes ont été marquées comme lues.');
@@ -368,7 +430,7 @@ export default function App() {
           />
 
           {/* Page Content Body */}
-          <main className="relative w-full pt-20 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto flex-1">
+          <main key={currentScreen} className="relative w-full pt-20 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto flex-1 view-enter">
             {currentScreen === 'corps-enseignant' ? (
               <CorpsEnseignantView
                 teachers={teachers}
@@ -479,6 +541,9 @@ export default function App() {
           onClose={() => setIsEmargementModalOpen(false)}
           teachers={teachers}
         />
+
+        {/* Verrouillage PIN après inactivité (poste partagé) */}
+        {locked && <SessionLockScreen />}
 
         {/* Modal Faire l'Appel de Cours (Enseignant - restreint exclusivement à ses classes affectées) */}
         <FaireAppelModal

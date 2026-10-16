@@ -54,6 +54,18 @@
     "markAllRead": "Tout marquer lu",
     "noAlerts": "Aucune alerte enregistrée",
     "closeTerminal": "Fermer le Terminal",
-    "language": "Langue"
+    "lockSession": "Verrouiller la session",
+    "language": "Langue",
+    "offline": "Hors-ligne",
+    "offlinePending": "Hors-ligne · {count} modif. en attente",
+    "onlinePending": "{count} modif. à synchroniser",
+    "syncReminder": "Connectez-vous pour synchroniser vos données locales",
+    "viewAsRole": "Voir comme"
+  },
+  "lock": {
+    "sessionLocked": "Session verrouillée",
+    "enterPin": "Saisissez votre PIN pour déverrouiller",
+    "wrongPin": "PIN incorrect",
+    "erase": "Effacer"
   }
 }
