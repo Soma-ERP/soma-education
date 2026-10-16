@@ -32,16 +32,27 @@ implémenter** pour alimenter ce frontend. Le registre machine se trouve dans
 | GET | `/tenants` | `SUPER_ADMIN_SOMA` | Liste des établissements |
 | GET/PATCH | `/tenants/{id}` | `SUPER_ADMIN_SOMA`, `ADMIN_ETABLISSEMENT` (son tenant) | Profil/abonnement |
 | PATCH | `/tenants/{id}/profile` | `ADMIN_ETABLISSEMENT` | `{ displayName, logoUrl, locale, academicYear }` — personnalisation |
-| POST | `/tenants/{id}/users` | `ADMIN_ETABLISSEMENT` | `{ name, email, role }` → compte `invited` + email d'accès |
+| POST | `/tenants/{id}/users` | `ADMIN_ETABLISSEMENT` | `{ name, email, role }` → compte `invited` + email + SMS d'accès |
 | GET | `/tenants/{id}/users` | `ADMIN_ETABLISSEMENT` | Utilisateurs de l'établissement |
-| POST | `/invites/{id}/resend` | `SUPER_ADMIN_SOMA`, `ADMIN_ETABLISSEMENT` | Renvoyer l'email d'invitation |
+| POST | `/invites/{id}/resend` | `SUPER_ADMIN_SOMA`, `ADMIN_ETABLISSEMENT` | `{ channel: 'email'\|'sms'\|'both' }` — renvoyer l'invitation |
+| POST | `/tenants/{id}/activation-file` | `SUPER_ADMIN_SOMA` | Fichier d'activation signé (établissements certifiés sans aucune connexion) |
+| GET | `/tenants/{id}/export` | `ADMIN_ETABLISSEMENT` | Export complet CSV+PDF (portabilité, dispo 90 j post-résiliation) |
 | POST | `/auth/accept-invite` | public | `{ inviteToken, newPassword }` — activation du compte |
 | POST | `/auth/change-password` | tous | `{ currentPassword, newPassword }` — requis si `mustChangePassword` |
-| GET | `/installers/latest` | authentifié | `{ version, url (signée, TTL), sha256 }` |
-| POST | `/devices` | desktop | `{ deviceName, platform }` → `{ deviceId }` (1 deviceId/poste) |
-| POST | `/sync/push` | desktop | `{ deviceId, changes: [{ idempotencyKey, entity, action, payload, seq }] }` → `{ accepted[], conflicts[] }` |
+| POST | `/auth/password-reset` | public | `{ identifier, channel: 'email'\|'sms' }` → lien 15 min ou OTP 6 chiffres 10 min |
+| POST | `/auth/password-reset/confirm` | public | `{ token\|otp, newPassword }` |
+| GET | `/installers/latest` | authentifié | `{ version, url (signée, TTL), sha256, signed: true }` — installateur **signé Authenticode** |
+| POST | `/devices` | desktop | `{ deviceName, platform }` → `{ deviceId }` (max 3 postes/utilisateur) |
+| DELETE | `/devices/{id}` | `ADMIN_ETABLISSEMENT` | Révoque un poste (vol/perte) — refusé à la prochaine sync |
+| POST | `/sync/push` | desktop | `{ deviceId, changes: [{ idempotencyKey, entity, action, payload, seq, clientTimestamp }] }` → `{ accepted[], conflicts[] }` |
 | GET | `/sync/pull?since={watermark}` | desktop | `{ changes[], watermark }` — delta incrémental |
-| GET | `/license/status` | desktop | `{ subscription: 'trial'\|'active'\|'past_due'\|'suspended', offlineDaysRemaining, features }` |
+| GET | `/sync/number-ranges` | desktop | Plages de numérotation allouées par poste (reçus, certificats) |
+| GET | `/license/status` | desktop | `{ subscription: 'trial'\|'active'\|'past_due'\|'suspended', offlineDaysRemaining, features }` + **jeton de licence signé** (permissions hors-ligne, renouvelé à chaque sync) |
+
+**Décisions SaaS** : essai 30 j (+ 60 j extension commerciale) ; hors-ligne
+max 30 j (alertes J-14/7/3/1 puis lecture seule) ; `past_due` → grâce 15 j ;
+paiements hors-ligne `pendingVerification` (sync < 72 h) ; détail :
+[`SAAS-LIFECYCLE.md`](SAAS-LIFECYCLE.md).
 
 **Règles sync** : toutes les écritures hors-ligne passent par l'outbox locale
 avec `idempotencyKey` — le serveur doit être idempotent (clé unique par
@@ -189,9 +200,10 @@ Méthodes de paiement : `Orange Money`, `MTN MoMo`, `Espèces / Caisse`,
 ## Checklist backend (ordre suggéré)
 
 - [ ] Projet API + auth JWT + rôles (bloquant pour tout le reste)
-- [ ] SaaS : `/tenants` + invites email (service mailer) + `change-password`
-- [ ] `/installers/latest`, `/devices`, `/license/status`
-- [ ] `/sync/push` + `/sync/pull` (idempotent, watermarks par device)
+- [ ] SaaS : `/tenants` + invites email **et SMS** (mailer + passerelle) + `change-password` + `password-reset`
+- [ ] `/installers/latest` (releases signées), `/devices` (+ révocation), `/license/status` (jeton hors-ligne signé)
+- [ ] `/sync/push` + `/sync/pull` (idempotent, watermarks par device) + `/sync/number-ranges`
+- [ ] `/tenants/{id}/activation-file`, `/tenants/{id}/export` (portabilité)
 - [ ] `/academic-years`, `/dashboard/stats`
 - [ ] CRUD `/teachers` + affectations + suivi pédagogique
 - [ ] CRUD `/students` + documents PDF (carte, certificat, billet d'entrée)

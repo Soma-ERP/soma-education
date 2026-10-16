@@ -134,10 +134,53 @@ Desktop (.exe Tauri)                         Backend
 
 Détails payloads : [`API-ENDPOINTS.md`](API-ENDPOINTS.md) § SaaS & sync.
 
-## Checklist de couverture (ce qui reste à décider)
+## Décisions arrêtées
 
-- [ ] Essai gratuit : durée (ex. 30 jours) + conversion
-- [ ] Politique de réinitialisation de mot de passe (email, OTP ?)
-- [ ] Plusieurs postes par utilisateur → déjà prévu (`deviceId` par machine)
-- [ ] Export des données si l'établissement résilie (portabilité)
-- [ ] Fréquence de licence-check en ligne (à chaque connexion + périodique)
+| Sujet | Décision | Justification |
+|---|---|---|
+| Essai gratuit | **30 jours**, toutes fonctions ; extension unique de 60 j sur demande commerciale | Assez long pour évaluer sur un début de trimestre, court pour pousser la conversion |
+| Fenêtre hors-ligne | **30 jours max** sans connexion ; alertes J-14, J-7, J-3, J-1 ; ensuite app en **lecture seule** jusqu'à reconnexion | Internet instable : 30 j couvre les coupures longues sans laisser diverger les données indéfiniment |
+| Impayé (`past_due`) | Grâce de **15 jours** (app pleinement fonctionnelle + rappels), puis `suspended` : web bloqué, desktop lecture seule + sync coupée | Laisser respirer la trésorerie scolaire sans couper l'activité brutalement |
+| Reset mot de passe | **Lien email à usage unique (15 min)** + **OTP SMS en secours** (6 chiffres, 10 min) | Emails parfois en spam/non délivrés ; le SMS est fiable localement |
+| Postes par utilisateur | **3 max** (plan ajustable), chaque poste = `deviceId` | Couvre bureau + portable + poste de secours sans partage illimité de compte |
+| Résiliation | Export complet des données du tenant (**CSV + PDF**) disponible 90 jours après la fin | Portabilité — confiance client, conformité |
+
+## Limites & contraintes identifiées
+
+### Synchronisation & données
+
+| Contrainte | Risque | Mitigation retenue |
+|---|---|---|
+| Conflits d'écriture (2 postes hors-ligne modifient la même fiche) | Perte silencieuse de données | Domaines **append-only** (absences, paiements, sanctions) ; *last-writer-wins* ailleurs + **journal d'audit** ; champs sensibles horodatés par champ |
+| Numérotation des documents officiels (reçus, certificats) | Deux postes hors-ligne émettent le même N° | Plages de numéros **allouées par poste** au serveur (`/sync/number-ranges`) ; N° définitif confirmé à la sync |
+| Décalage d'horloge du poste | Reçus/rapports avec dates fausses | Serveur enregistre `clientTimestamp` **et** `serverTimestamp` ; alerte si écart > 5 min |
+| Écritures financières hors-ligne | Risque de fraude (antidatage de reçus) | Paiements hors-ligne marqués `pendingVerification` — sync obligatoire sous **72 h** + revue par l'admin |
+| RBAC hors-ligne | Une secrétaire accède aux finances sans réseau | Permissions embarquées dans le **jeton de licence** local (signé, renouvelé à chaque sync) ; la base locale applique le même filtrage |
+| Bande passante faible | Sync lourde, coûts data | Deltas incrémentaux (`pull?since=`), compression, photos/logos limités (ex. 500 Ko), reprise sur coupure |
+
+### Distribution & poste de travail
+
+| Contrainte | Risque | Mitigation retenue |
+|---|---|---|
+| Windows SmartScreen / antivirus | L'installateur `.exe` non signé est bloqué ou marqué « éditeur inconnu » | **Signature Authenticode** (certificat OV minimum, EV idéal) — budget à prévoir ; Tauri supporte la signature |
+| Mises à jour de l'app | Postes dispersés avec versions divergentes | **Auto-update Tauri** (releases signées, canal stable) ; l'app vérifie la version au lancement et à chaque sync |
+| Établissement sans aucune connexion | Impossible d'activer (1ère connexion en ligne requise) | **Fichier d'activation signé** généré par le super-admin SOMA (clé USB) : `POST /tenants/{id}/activation-file` — réservé aux cas certifiés |
+| Poste partagé entre plusieurs agents | Confusion de sessions, fuite de données élèves | Session par utilisateur + **verrouillage PIN rapide** (retour à l'écran de login après 10 min d'inactivité, paramétrable) ; base locale **chiffrée (SQLCipher)** |
+| Vol/perte du poste | Données sensibles exposées | Chiffrement local + **révocation de `deviceId`** côté admin (le poste est refusé à la prochaine sync) |
+
+### Communication & accès
+
+| Contrainte | Risque | Mitigation retenue |
+|---|---|---|
+| Emails en spam ou non délivrés | Invite jamais reçue | **SMS en parallèle** (identifiants + lien) pour les zones à faible usage email ; renvoi d'invite en 1 clic |
+| Version web (enseignants à distance) | Dépendance réseau totale | Documenté : le web est **online-only** — l'offline-first est réservé au desktop |
+| Coût SMS à l'échelle | Relances massives coûteuses | Files d'attente + agrégation, quotas SMS par plan, fallback notification in-app quand le canal SMS est coupé |
+| Brute-force / identifiants faibles | Comptes compromis | Verrouillage après 5 échecs (15 min), politique de mot de passe minimum (12 car., mixte), 2FA optionnelle pour `ADMIN_ETABLISSEMENT` et `SUPER_ADMIN_SOMA` |
+
+### Légal & exploitation
+
+| Contrainte | Risque | Mitigation retenue |
+|---|---|---|
+| Données d'élèves (mineurs) | Conformité protection des données | Journal d'audit complet, chiffrement au repos et en transit, droit d'export/suppression à la résiliation, mentions légales dans l'app |
+| Abus de période d'essai | Multi-comptes pour éviter de payer | Empreinte poste + validation email/téléphone + revue commerciale à la conversion |
+| Sauvegardes | Perte de données poste/serveur | Backup serveur quotidien chiffré ; export local manuel disponible pour l'admin |

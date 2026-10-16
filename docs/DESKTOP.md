@@ -39,6 +39,14 @@ L'app desktop est **hors-ligne capable** — voir le modèle complet dans
 - **Fenêtre hors-ligne** limitée par l'abonnement (ex. 30 jours, alertes J-7/J-1)
 - Installateur **générique** distribué par lien signé (`GET /installers/latest`)
   — jamais en pièce jointe d'email
+- **Signature Authenticode obligatoire** — sinon Windows SmartScreen bloque
+  l'installation (certificat OV minimum, EV recommandé)
+- **Auto-update Tauri** : releases signées, vérification au lancement et à
+  chaque sync ; les postes ne doivent jamais diverger de version
+- **Activation sans connexion** : fichier signé généré par le super-admin SOMA
+  (`POST /tenants/{id}/activation-file`) pour les écoles certifiées sans
+  aucun accès Internet
+- Verrouillage rapide par PIN après inactivité (poste partagé entre agents)
 
 ## Points d'attention
 
