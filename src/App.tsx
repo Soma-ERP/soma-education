@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, Component, ErrorInfo, ReactNode } from 'react';
+import React, { useState, useMemo, Component, ErrorInfo, ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { toast } from 'sonner';
 import { MESSAGES } from '@/i18n';
@@ -18,6 +18,7 @@ import {
   AbsenceRecord,
   DisciplineSanction,
   PaymentReceipt,
+  RollCallBatch,
 } from '@/types';
 import {
   INITIAL_TEACHERS,
@@ -231,22 +232,7 @@ export default function App() {
   };
 
   // Process batch roll call results
-  const handleBatchAppel = (data: {
-    teacher: Teacher;
-    className: string;
-    subject: string;
-    date: string;
-    timeSlot: string;
-    durationHours: number;
-    courseTopic: string;
-    notifyParents: boolean;
-    records: {
-      student: Student;
-      status: 'present' | 'absent' | 'retard' | 'infirmerie';
-      motif: string;
-      lateMinutes?: number;
-    }[];
-  }) => {
+  const handleBatchAppel = (data: RollCallBatch) => {
     const newAbsences: AbsenceRecord[] = [];
     let absentsCount = 0;
     let retardsCount = 0;
@@ -330,6 +316,22 @@ export default function App() {
 
   const lateTeachers = teachers.filter((t) => t.pedagogicalFollowUp.notesT1Status === 'late');
 
+  // Sidebar badges derived from live state
+  const navBadges = useMemo(() => {
+    const evaluations = teachers.flatMap((t) => t.evaluationJournal);
+    const validatedCount = evaluations.filter((e) => e.status === 'validated').length;
+    const tuitionTotal = students.reduce((acc, s) => acc + s.tuitionTotal, 0);
+    const tuitionPaid = students.reduce((acc, s) => acc + s.tuitionPaid, 0);
+    return {
+      absences: String(absences.length),
+      students: String(students.length),
+      collectionRate: tuitionTotal > 0 ? `${Math.round((tuitionPaid / tuitionTotal) * 100)}%` : '—',
+      pendingEvaluations: String(evaluations.filter((e) => e.status !== 'validated').length),
+      pendingVisas: String(teachers.filter((t) => t.pedagogicalFollowUp.notesT1Status !== 'valid').length),
+      gradesCoverage: evaluations.length > 0 ? `${Math.round((validatedCount / evaluations.length) * 100)}%` : '—',
+    };
+  }, [absences, students, teachers]);
+
   return (
     <ErrorBoundary>
       <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
@@ -344,6 +346,7 @@ export default function App() {
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
           onOpenAppel={() => handleOpenAppelForTeacher()}
+          badges={navBadges}
         />
 
         {/* Main Content Area */}

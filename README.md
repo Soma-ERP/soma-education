@@ -68,9 +68,13 @@ src/
 | Doc | Contenu |
 |-----|---------|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Décisions d'architecture et conventions |
+| [`docs/MODULES.md`](docs/MODULES.md) | Carte des 16 écrans et modales, état d'avancement |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | Palette, typographie, icônes, règles UI |
 | [`docs/API-ENDPOINTS.md`](docs/API-ENDPOINTS.md) | **Contrat API + liste des tâches backend** à implémenter |
 | [`docs/I18N.md`](docs/I18N.md) | Internationalisation : ajouter une langue, traduire une vue |
 | [`docs/DESKTOP.md`](docs/DESKTOP.md) | Empaquetage `.exe` (Tauri/Electron) |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases produit : auth, backend, multi-tenant SaaS |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Règles de code, commits, checklist PR |
 
 ## Internationalisation
 

@@ -15,10 +15,10 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'M.' | 'Mme' | 'Dr.'>('M.');
-  const [matricule, setMatricule] = useState(`EN-2024-${Math.floor(1000 + Math.random() * 9000)}`);
+  const [matricule, setMatricule] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('69');
-  const [departmentId, setDepartmentId] = useState<any>('info');
+  const [departmentId, setDepartmentId] = useState<Teacher['departmentId']>('info');
   const [grade, setGrade] = useState('PLEG Titulaire (Échelon 1)');
   const [status, setStatus] = useState<TeacherStatus>('pleg');
   const [assignedHours, setAssignedHours] = useState(18);
@@ -57,7 +57,9 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
       id: `t-${Date.now()}`,
       name: `${gender} ${name.trim()}`,
       gender,
-      matricule,
+      matricule:
+        matricule.trim() ||
+        `EN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
       email: email || `${name.toLowerCase().replace(/\s+/g, '.')}@soma-edu.cm`,
       phone,
       initials,
@@ -129,7 +131,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               </label>
               <select
                 value={gender}
-                onChange={(e) => setGender(e.target.value as any)}
+                onChange={(e) => setGender(e.target.value as Teacher['gender'])}
                 className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] text-[#1b1c1c] font-semibold focus:outline-none"
               >
                 <option value="M.">M.</option>
@@ -159,10 +161,10 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               </label>
               <input
                 type="text"
-                required
                 value={matricule}
                 onChange={(e) => setMatricule(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] text-[#1b1c1c] focus:outline-none font-mono"
+                placeholder="Auto-généré si vide"
+                className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] text-[#1b1c1c] placeholder:text-[#8d7168]/60 focus:outline-none font-mono"
               />
             </div>
             <div>
@@ -200,7 +202,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               </label>
               <select
                 value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value as any)}
+                onChange={(e) => setDepartmentId(e.target.value as Teacher['departmentId'])}
                 className="w-full h-10 px-2 rounded-lg bg-[#f6f3f2] text-[#1b1c1c] font-semibold focus:outline-none"
               >
                 {DEPARTMENTS.filter((d) => d.id !== 'all').map((dept) => (
@@ -216,7 +218,7 @@ export const AddTeacherModal: React.FC<AddTeacherModalProps> = ({
               </label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
+                onChange={(e) => setStatus(e.target.value as TeacherStatus)}
                 className="w-full h-10 px-2 rounded-lg bg-[#f6f3f2] text-[#1b1c1c] font-semibold focus:outline-none"
               >
                 <option value="pleg">PLEG Titulaire</option>

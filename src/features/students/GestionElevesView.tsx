@@ -513,7 +513,7 @@ export const GestionElevesView: React.FC<GestionElevesViewProps> = ({
                   </label>
                   <select
                     value={newStuGender}
-                    onChange={(e) => setNewStuGender(e.target.value as any)}
+                    onChange={(e) => setNewStuGender(e.target.value as Student['gender'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="M">Masculin</option>
@@ -574,7 +574,7 @@ export const GestionElevesView: React.FC<GestionElevesViewProps> = ({
                   </label>
                   <select
                     value={newStuStatus}
-                    onChange={(e) => setNewStuStatus(e.target.value as any)}
+                    onChange={(e) => setNewStuStatus(e.target.value as Student['status'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="Nouveau">Nouveau</option>

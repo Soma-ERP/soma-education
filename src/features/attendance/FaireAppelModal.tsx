@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Teacher, Student, AbsenceRecord } from '@/types';
+import { Teacher, Student, AbsenceRecord, RollCallBatch } from '@/types';
 
 interface FaireAppelModalProps {
   isOpen: boolean;
@@ -7,22 +7,7 @@ interface FaireAppelModalProps {
   teachers: Teacher[];
   students: Student[];
   initialTeacherId?: string;
-  onValidateAppel: (data: {
-    teacher: Teacher;
-    className: string;
-    subject: string;
-    date: string;
-    timeSlot: string;
-    durationHours: number;
-    courseTopic: string;
-    notifyParents: boolean;
-    records: {
-      student: Student;
-      status: 'present' | 'absent' | 'retard' | 'infirmerie';
-      motif: string;
-      lateMinutes?: number;
-    }[];
-  }) => void;
+  onValidateAppel: (data: RollCallBatch) => void;
 }
 
 // Helper to normalize class names for loose matching

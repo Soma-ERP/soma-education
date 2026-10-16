@@ -157,6 +157,27 @@ export interface NurseConsultation {
   decision: 'Retour en classe' | 'Repos infirmerie' | 'Évacuation hôpital' | 'Appel parents';
 }
 
+export type RollCallStatus = 'present' | 'absent' | 'retard' | 'infirmerie';
+
+export interface RollCallRecord {
+  student: Student;
+  status: RollCallStatus;
+  motif: string;
+  lateMinutes?: number;
+}
+
+export interface RollCallBatch {
+  teacher: Teacher;
+  className: string;
+  subject: string;
+  date: string;
+  timeSlot: string;
+  durationHours: number;
+  courseTopic: string;
+  notifyParents: boolean;
+  records: RollCallRecord[];
+}
+
 export interface NotificationItem {
   id: string;
   type: 'urgent' | 'warning' | 'info';

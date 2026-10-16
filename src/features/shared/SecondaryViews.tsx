@@ -8,6 +8,7 @@ import {
   AbsenceRecord,
   DisciplineSanction,
   PaymentReceipt,
+  RollCallBatch,
 } from '@/types';
 import { CLASSES_LIST, INITIAL_MEDICAL_RECORDS, INITIAL_NURSE_CONSULTATIONS } from '@/data/mockData';
 import { GeneralDashboardView } from '@/features/dashboard/GeneralDashboardView';
@@ -32,7 +33,7 @@ interface SecondaryViewsProps {
   onToggleJustified: (absId: string) => void;
   onAddPayment: (payment: PaymentReceipt, updatedStudent: Student) => void;
   onSendSmsRelance: (count: number) => void;
-  onValidateAppelBatch?: (data: any) => void;
+  onValidateAppelBatch?: (data: RollCallBatch) => void;
 }
 
 export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
@@ -1224,7 +1225,7 @@ export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
                     </label>
                     <select
                       value={newMedStatus}
-                      onChange={(e) => setNewMedStatus(e.target.value as any)}
+                      onChange={(e) => setNewMedStatus(e.target.value as MedicalRecord['status'])}
                       className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                     >
                       <option value="surveillance">Sous Surveillance</option>
@@ -1239,7 +1240,7 @@ export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
                     </label>
                     <select
                       value={newMedEps}
-                      onChange={(e) => setNewMedEps(e.target.value as any)}
+                      onChange={(e) => setNewMedEps(e.target.value as MedicalRecord['epsStatus'])}
                       className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                     >
                       <option value="Apte">Apte</option>
@@ -1370,7 +1371,7 @@ export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
                   </label>
                   <select
                     value={newConsultDecision}
-                    onChange={(e) => setNewConsultDecision(e.target.value as any)}
+                    onChange={(e) => setNewConsultDecision(e.target.value as NurseConsultation['decision'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="Retour en classe">Retour en classe (Élève rétabli)</option>

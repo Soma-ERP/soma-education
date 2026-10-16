@@ -7,7 +7,7 @@ import {
   PaymentReceipt,
   MedicalRecord,
   NurseConsultation,
-} from '../types';
+} from '@/types';
 
 export const INITIAL_TEACHERS: Teacher[] = [
   {
@@ -537,7 +537,7 @@ export const CLASSES_LIST = [
   { id: '2nde-a4', name: '2nde A4', stream: 'Littéraire Tronc Commun', headcount: 58, pp: 'M. NJANKOU Thomas', hoursTotal: 30 },
 ];
 
-export const INITIAL_MEDICAL_RECORDS: any[] = [
+export const INITIAL_MEDICAL_RECORDS: MedicalRecord[] = [
   {
     id: 'med-1',
     studentName: 'MBARGA Noah Kevin',
@@ -648,7 +648,7 @@ export const INITIAL_MEDICAL_RECORDS: any[] = [
   },
 ];
 
-export const INITIAL_NURSE_CONSULTATIONS: any[] = [
+export const INITIAL_NURSE_CONSULTATIONS: NurseConsultation[] = [
   {
     id: 'c-1',
     date: '10/11/2024',

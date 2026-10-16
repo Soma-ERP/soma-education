@@ -633,7 +633,7 @@ export const FraisScolariteApeeView: React.FC<FraisScolariteApeeViewProps> = ({
                   </label>
                   <select
                     value={payMethod}
-                    onChange={(e) => setPayMethod(e.target.value as any)}
+                    onChange={(e) => setPayMethod(e.target.value as PaymentReceipt['paymentMethod'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="Orange Money">Orange Money</option>
@@ -649,7 +649,7 @@ export const FraisScolariteApeeView: React.FC<FraisScolariteApeeViewProps> = ({
                   </label>
                   <select
                     value={payInstallment}
-                    onChange={(e) => setPayInstallment(e.target.value as any)}
+                    onChange={(e) => setPayInstallment(e.target.value as PaymentReceipt['installment'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="Tranche 1">Tranche 1</option>

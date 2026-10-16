@@ -2,12 +2,31 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { NavScreenId } from '@/types';
 
+export interface SidebarBadges {
+  absences: string;
+  students: string;
+  collectionRate: string;
+  pendingEvaluations: string;
+  pendingVisas: string;
+  gradesCoverage: string;
+}
+
+const DEFAULT_BADGES: SidebarBadges = {
+  absences: '0',
+  students: '0',
+  collectionRate: '—',
+  pendingEvaluations: '0',
+  pendingVisas: '0',
+  gradesCoverage: '—',
+};
+
 interface SidebarProps {
   currentScreen: NavScreenId;
   onNavigate: (screen: NavScreenId) => void;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
   onOpenAppel?: () => void;
+  badges?: SidebarBadges;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -16,6 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
   onOpenAppel,
+  badges = DEFAULT_BADGES,
 }) => {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
@@ -178,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'bg-[#ffdad6] text-[#ba1a1a]'
                 }`}
               >
-                14 Abs.
+                {badges.absences} Abs.
               </span>
             </button>
             <button
@@ -200,7 +220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'bg-[#dae1ff] text-[#011848]'
                 }`}
               >
-                488
+                {badges.students}
               </span>
             </button>
 
@@ -229,7 +249,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'bg-[#96f5ca] text-[#002115]'
                 }`}
               >
-                82%
+                {badges.collectionRate}
               </span>
             </button>
             <button
@@ -332,7 +352,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-semibold text-[13.5px]">{t('evalValidation')}</span>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#93000a] text-[11px] font-bold">
-                3
+                {badges.pendingEvaluations}
               </span>
             </button>
             <button
@@ -348,7 +368,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-semibold text-[13.5px]">{t('courseLogbook')}</span>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#dae1ff] text-[#011848] text-[11px] font-bold">
-                12
+                {badges.pendingVisas}
               </span>
             </button>
 
@@ -371,7 +391,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-semibold text-[13.5px]">{t('gradeSupervision')}</span>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#96f5ca] text-[#002115] text-[11px] font-bold">
-                88%
+                {badges.gradesCoverage}
               </span>
             </button>
             <button

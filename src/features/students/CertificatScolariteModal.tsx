@@ -73,7 +73,7 @@ export const CertificatScolariteModal: React.FC<CertificatScolariteModalProps> =
                 CERTIFICAT DE SCOLARITÉ
               </h1>
               <p className="text-[11px] text-[#594139] mt-1 italic">
-                N° {Math.floor(100 + Math.random() * 900)} / CS / LBA / {academicYear}
+                N° {student.matricule.replace(/\D/g, '').slice(-3).padStart(3, '0')} / CS / LBA / {academicYear}
               </p>
             </div>
 

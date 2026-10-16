@@ -368,7 +368,7 @@ export const SurveillanceDisciplineView: React.FC<SurveillanceDisciplineViewProp
 
               <select
                 value={filterJustified}
-                onChange={(e) => setFilterJustified(e.target.value as any)}
+                onChange={(e) => setFilterJustified(e.target.value as 'all' | 'justified' | 'unjustified')}
                 className="h-9 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[12px] text-[#1b1c1c] focus:outline-none"
               >
                 <option value="all">Statut : Tous</option>
@@ -945,7 +945,7 @@ export const SurveillanceDisciplineView: React.FC<SurveillanceDisciplineViewProp
                   </label>
                   <select
                     value={newSancType}
-                    onChange={(e) => setNewSancType(e.target.value as any)}
+                    onChange={(e) => setNewSancType(e.target.value as DisciplineSanction['sanctionType'])}
                     className="w-full h-10 px-3 rounded-lg bg-[#f6f3f2] font-semibold text-[#1b1c1c] focus:outline-none"
                   >
                     <option value="Avertissement">Avertissement (-1 pt)</option>
