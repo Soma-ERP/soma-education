@@ -47,6 +47,8 @@ import { AuditHoursModal } from '@/features/teachers/AuditHoursModal';
 import { InspectionDossierModal } from '@/features/teachers/InspectionDossierModal';
 import { EmargementModal } from '@/features/teachers/EmargementModal';
 import { FaireAppelModal } from '@/features/attendance/FaireAppelModal';
+import { PromotionYearModal } from '@/features/students/PromotionYearModal';
+import { calculatePromotion, nextAcademicYear } from '@/lib/academic/promotion';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -114,6 +116,7 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<NavScreenId>('tableau-de-bord');
   const [teachers, setTeachers] = useState<Teacher[]>(INITIAL_TEACHERS);
   const [students, setStudents] = useState<Student[]>(INITIAL_STUDENTS);
+  const [archivedStudents, setArchivedStudents] = useState<Student[]>([]);
   const [absences, setAbsences] = useState<AbsenceRecord[]>(INITIAL_ABSENCES);
   const [sanctions, setSanctions] = useState<DisciplineSanction[]>(INITIAL_SANCTIONS);
   const [payments, setPayments] = useState<PaymentReceipt[]>(INITIAL_PAYMENTS);
@@ -134,6 +137,7 @@ export default function App() {
   const [isEmargementModalOpen, setIsEmargementModalOpen] = useState(false);
   const [isGlobalAppelOpen, setIsGlobalAppelOpen] = useState(false);
   const [globalAppelTeacherId, setGlobalAppelTeacherId] = useState<string | undefined>(undefined);
+  const [isPromotionModalOpen, setIsPromotionModalOpen] = useState(false);
 
   const showToast = (msg: string) => toast.success(msg);
 
@@ -195,6 +199,18 @@ export default function App() {
     setStudents((prev) => [newStu, ...prev]);
     queueIfOffline('student', 'create', `Inscription ${newStu.name} (${newStu.className})`);
     showToast(`L'élève ${newStu.name} (${newStu.className}) a été inscrit au répertoire officiel.`);
+  };
+
+  const handlePromoteStudents = () => {
+    const result = calculatePromotion(students);
+    setStudents([...result.promoted, ...result.unchanged]);
+    setArchivedStudents((prev) => [...prev, ...result.graduated]);
+    setAcademicYear((current) => nextAcademicYear(current));
+    setIsPromotionModalOpen(false);
+    queueIfOffline('academic-year', 'promote', `Passage vers ${nextAcademicYear(academicYear)}`);
+    showToast(
+      `${result.promoted.length} élève(s) promu(s), ${result.graduated.length} diplômé(s) archivé(s) (${archivedStudents.length + result.graduated.length} au total). Année ${nextAcademicYear(academicYear)} ouverte.`
+    );
   };
 
   // Add new absence
@@ -461,6 +477,7 @@ export default function App() {
                 onNavigateToTeacher={() => setCurrentScreen('corps-enseignant')}
                 onOpenTeacherDetail={(t) => setDrawerTeacher(t)}
                 onAddStudent={handleAddStudent}
+                onOpenPromotion={() => setIsPromotionModalOpen(true)}
                 onAddAbsence={handleAddAbsence}
                 onAddSanction={handleAddSanction}
                 onToggleJustified={handleToggleJustified}
@@ -556,6 +573,14 @@ export default function App() {
           students={students}
           initialTeacherId={globalAppelTeacherId}
           onValidateAppel={handleBatchAppel}
+        />
+
+        <PromotionYearModal
+          isOpen={isPromotionModalOpen}
+          academicYear={academicYear}
+          students={students}
+          onClose={() => setIsPromotionModalOpen(false)}
+          onConfirm={handlePromoteStudents}
         />
       </div>
       </NextIntlClientProvider>

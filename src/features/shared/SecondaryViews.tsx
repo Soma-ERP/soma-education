@@ -28,6 +28,7 @@ interface SecondaryViewsProps {
   onNavigateToTeacher: () => void;
   onOpenTeacherDetail: (t: Teacher) => void;
   onAddStudent: (stu: Student) => void;
+  onOpenPromotion: () => void;
   onAddAbsence: (abs: AbsenceRecord) => void;
   onAddSanction: (sanc: DisciplineSanction) => void;
   onToggleJustified: (absId: string) => void;
@@ -48,6 +49,7 @@ export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
   onNavigateToTeacher,
   onOpenTeacherDetail,
   onAddStudent,
+  onOpenPromotion,
   onAddAbsence,
   onAddSanction,
   onToggleJustified,
@@ -126,6 +128,7 @@ export const SecondaryViews: React.FC<SecondaryViewsProps> = ({
         students={students}
         academicYear={academicYear}
         onAddStudent={onAddStudent}
+        onOpenPromotion={onOpenPromotion}
       />
     );
   }

@@ -8,12 +8,14 @@ interface GestionElevesViewProps {
   students: Student[];
   academicYear: string;
   onAddStudent: (stu: Student) => void;
+  onOpenPromotion: () => void;
 }
 
 export const GestionElevesView: React.FC<GestionElevesViewProps> = ({
   students,
   academicYear,
   onAddStudent,
+  onOpenPromotion,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedClass, setSelectedClass] = useState('all');
@@ -114,6 +116,13 @@ export const GestionElevesView: React.FC<GestionElevesViewProps> = ({
           >
             <span className="material-symbols-outlined text-[18px]">print</span>
             <span>Imprimer Registre</span>
+          </button>
+          <button
+            onClick={onOpenPromotion}
+            className="px-4 py-2.5 rounded-lg bg-[#006c4c] text-white text-[12.5px] font-bold flex items-center gap-1.5 shadow-sm hover:brightness-110"
+          >
+            <span className="material-symbols-outlined text-[18px]">upgrade</span>
+            <span>Préparer nouvelle année</span>
           </button>
           <button
             onClick={() => setShowAddModal(true)}
