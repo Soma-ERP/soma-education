@@ -14,6 +14,21 @@ export const ENDPOINTS = {
   academicYears: {
     list: "/academic-years",
     current: "/academic-years/current",
+    create: "/academic-years",
+    close: (id: string) => `/academic-years/${id}/close`,
+    promote: (id: string) => `/academic-years/${id}/promote`,
+  },
+  onboarding: {
+    status: "/onboarding/status",
+    profile: "/onboarding/profile",
+    structure: "/onboarding/structure",
+    complete: "/onboarding/complete",
+  },
+  modules: {
+    list: "/modules",
+    enabled: "/tenant/modules",
+    enable: (moduleId: string) => `/tenant/modules/${moduleId}`,
+    disable: (moduleId: string) => `/tenant/modules/${moduleId}`,
   },
   teachers: {
     list: "/teachers",

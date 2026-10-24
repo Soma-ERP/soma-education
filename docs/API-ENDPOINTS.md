@@ -48,6 +48,14 @@ implémenter** pour alimenter ce frontend. Le registre machine se trouve dans
 | GET | `/sync/pull?since={watermark}` | desktop | `{ changes[], watermark }` — delta incrémental |
 | GET | `/sync/number-ranges` | desktop | Plages de numérotation allouées par poste (reçus, certificats) |
 | GET | `/license/status` | desktop | `{ subscription: 'trial'\|'active'\|'past_due'\|'suspended', offlineDaysRemaining, features }` + **jeton de licence signé** (permissions hors-ligne, renouvelé à chaque sync) |
+| GET | `/modules` | authentifié | Catalogue des modules disponibles pour le type d'établissement et le plan |
+| GET | `/tenant/modules` | `ADMIN_ETABLISSEMENT` | Modules actifs de l'instance |
+| PUT | `/tenant/modules/{moduleId}` | `ADMIN_ETABLISSEMENT` | Active un module autorisé sans supprimer son historique |
+| DELETE | `/tenant/modules/{moduleId}` | `ADMIN_ETABLISSEMENT` | Désactive l'accès à un module sans supprimer ses données |
+| GET | `/onboarding/status` | `ADMIN_ETABLISSEMENT` | Étapes validées et étape courante de l'assistant |
+| PATCH | `/onboarding/profile` | `ADMIN_ETABLISSEMENT` | Identité, logo, contacts, locale, devise et fuseau horaire |
+| PATCH | `/onboarding/structure` | `ADMIN_ETABLISSEMENT` | Niveaux, cycles, classes, matières, facultés ou filières selon le type |
+| POST | `/onboarding/complete` | `ADMIN_ETABLISSEMENT` | Valide l'onboarding et rend le dashboard opérationnel |
 
 **Décisions SaaS** : essai 30 j (+ 60 j extension commerciale) ; hors-ligne
 max 30 j (alertes J-14/7/3/1 puis lecture seule) ; `past_due` → grâce 15 j ;
@@ -77,6 +85,15 @@ avec `idempotencyKey` — le serveur doit être idempotent (clé unique par
 |---------|----------|-------------|
 | GET | `/academic-years` | Liste des années (ex. `2024-2025`) |
 | GET | `/academic-years/current` | Année courante (sélecteur du header) |
+| POST | `/academic-years` | `ADMIN_ETABLISSEMENT` | Crée une année future à partir d'une année clôturée |
+| POST | `/academic-years/{id}/close` | `ADMIN_ETABLISSEMENT` | Verrouille notes, décisions et opérations de l'année |
+| POST | `/academic-years/{id}/promote` | `ADMIN_ETABLISSEMENT` | Prévisualise puis publie les passages, redoublements, diplômés et sortants |
+
+La promotion doit recevoir une décision validée par l'administrateur, les règles
+de passage de l'établissement et les exceptions élève par élève. Le backend
+conserve l'année d'origine, le statut (`promoted`, `repeat`, `graduated`,
+`transferred`) et l'auteur de la décision. Une promotion publiée est auditée et
+ne doit pas supprimer l'historique.
 
 ## 3. Tableau de bord
 
