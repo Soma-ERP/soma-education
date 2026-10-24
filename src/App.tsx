@@ -112,7 +112,7 @@ export default function App() {
   const lock = useSessionStore((s) => s.lock);
   const online = useOnlineStatus();
   const enqueueOutbox = useOutboxStore((s) => s.enqueue);
-  const flushOutbox = useOutboxStore((s) => s.flush);
+  const pendingOutboxCount = useOutboxStore((s) => s.pending.length);
   const [currentScreen, setCurrentScreen] = useState<NavScreenId>('tableau-de-bord');
   const [teachers, setTeachers] = useState<Teacher[]>(INITIAL_TEACHERS);
   const [students, setStudents] = useState<Student[]>(INITIAL_STUDENTS);
@@ -156,8 +156,8 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
 
-  // État de connexion : avertir quand on passe hors-ligne, "synchroniser"
-  // la file d'attente locale au retour réseau (POST /sync/push au backend).
+  // État de connexion : avertir quand on passe hors-ligne. La file reste
+  // persistée jusqu'à l'accusé de réception du backend (/sync/push).
   useEffect(() => {
     if (!online) {
       toast.warning('Connexion perdue — les modifications seront mises en file d\'attente.', {
@@ -165,12 +165,10 @@ export default function App() {
       });
       return;
     }
-    const synced = flushOutbox();
-    if (synced > 0) {
-      toast.success(`Connexion rétablie — ${synced} modification(s) synchronisée(s) au serveur.`);
+    if (pendingOutboxCount > 0) {
+      toast.info(`${pendingOutboxCount} modification(s) attendent la synchronisation avec le serveur.`);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online]);
+  }, [online, pendingOutboxCount]);
 
   // Hors-ligne : l'écriture est appliquée localement ET mise en outbox
   // (idempotencyKey) jusqu'à la prochaine synchronisation.

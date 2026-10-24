@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
  * Outbox locale : écritures faites hors-ligne en attente de synchronisation
@@ -16,26 +17,36 @@ export interface OutboxEntry {
 interface OutboxState {
   pending: OutboxEntry[];
   enqueue: (entry: Omit<OutboxEntry, "idempotencyKey" | "queuedAt">) => void;
-  /** Retourne le nombre d'entrées vidées (simule la sync réussie). */
+  acknowledge: (idempotencyKeys: string[]) => void;
+  /** Retourne zéro tant que le backend n'a pas accusé réception des entrées. */
   flush: () => number;
 }
 
-export const useOutboxStore = create<OutboxState>()((set, get) => ({
-  pending: [],
-  enqueue: (entry) =>
-    set((s) => ({
-      pending: [
-        {
-          ...entry,
-          idempotencyKey: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-          queuedAt: new Date().toISOString(),
-        },
-        ...s.pending,
-      ],
-    })),
-  flush: () => {
-    const count = get().pending.length;
-    if (count > 0) set({ pending: [] });
-    return count;
-  },
-}));
+export const useOutboxStore = create<OutboxState>()(
+  persist(
+    (set) => ({
+      pending: [],
+      enqueue: (entry) =>
+        set((s) => ({
+          pending: [
+            {
+              ...entry,
+              idempotencyKey: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+              queuedAt: new Date().toISOString(),
+            },
+            ...s.pending,
+          ],
+        })),
+      acknowledge: (idempotencyKeys) =>
+        set((s) => ({
+          pending: s.pending.filter((entry) => !idempotencyKeys.includes(entry.idempotencyKey)),
+        })),
+      flush: () => 0,
+    }),
+    {
+      name: "soma-outbox",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({ pending: s.pending }),
+    }
+  )
+);

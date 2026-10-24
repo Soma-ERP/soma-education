@@ -17,6 +17,8 @@ parents via l'app mobile.
 
 ## Phase 1 — Socle produit
 
+- [x] **Cycle scolaire local** : aperçu de promotion, archivage des terminales
+      et ouverture de l'année suivante dans `lib/academic/promotion.ts`.
 - [ ] **Authentification & rôles** : écran de login, `POST /auth/login`,
       route guard par rôle (CENSEUR / ENSEIGNANT / INTENDANT / INFIRMIERE),
       routage URL par module (`/enseignants`, `/eleves`…)
@@ -33,14 +35,17 @@ parents via l'app mobile.
 
 > Cycle de vie complet : [`SAAS-LIFECYCLE.md`](SAAS-LIFECYCLE.md).
 
-- [ ] **Tenancy** : `establishmentId` sur toutes les requêtes + sélecteur
-      d'établissement dans le header (data isolation côté backend)
+- [ ] **Tenancy** : `tenantId` sur toutes les requêtes + isolation stricte des
+      données côté backend ; une instance est une configuration isolée, pas une
+      copie du dépôt.
 - [ ] **Provisioning** : console super-admin SOMA → création tenant +
       invite email (lien téléchargement + identifiants temporaires)
 - [ ] **Onboarding établissement** : wizard post-1ère-connexion — logo,
       langue, année académique, classes/matières, création des utilisateurs
 - [ ] **RBAC** : rôles par écran + sidebar filtrée par rôle
-- [ ] **Offline-first** : SQLite locale, outbox idempotente, sync push/pull,
+- [x] **Contrat offline-first** : outbox locale persistante et idempotente ; la
+      suppression d'une entrée est désormais réservée à l'accusé backend.
+- [ ] **Offline-first complet** : SQLite locale chiffrée, sync push/pull,
       badge de connexion, fenêtre hors-ligne par plan
 - [ ] **Abonnements** : plans (quota élèves/enseignants, modules activés),
       écran facturation, paiement MoMo/OM/carte
